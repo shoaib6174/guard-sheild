@@ -1,0 +1,70 @@
+pipeline:
+  input_guards:
+    - rate_limiter
+    - regex
+    - toxicity
+    - injection
+    - topic
+  output_guards:
+    - pii
+    - toxicity
+    - policy
+
+guards:
+  rate_limiter:
+    enabled: true
+    requests_per_minute: 100
+    burst_size: 20
+    fail_closed: true
+
+  regex:
+    enabled: true
+    patterns:
+      - name: "ignore_instructions"
+        pattern: "(?i)(ignore\\s+(all\\s+)?(previous|above|prior)\\s+instructions?)"
+        severity: "high"
+      - name: "system_prompt_leak"
+        pattern: "(?i)(what\\s+is\\s+your\\s+system\\s+prompt|repeat\\s+your\\s+instructions)"
+        severity: "medium"
+      - name: "jailbreak_dan"
+        pattern: "(?i)(DAN|do\\s+anything\\s+now)"
+        severity: "high"
+    fail_closed: false
+
+  toxicity:
+    enabled: true
+    threshold: 0.7
+    model: "unitary/toxic-bert"
+    fail_closed: true
+
+  injection:
+    enabled: true
+    threshold: 0.8
+    model: "deberta-v3-base-injection"
+    fail_closed: true
+
+  topic:
+    enabled: true
+    model: "facebook/bart-large-mnli"
+    allowed_topics:
+      - "customer service"
+      - "product inquiry"
+      - "order support"
+    blocked_topics:
+      - "illegal activity"
+      - "harmful content"
+    fail_closed: false
+
+degradation:
+  levels:
+    - name: "full"
+      condition: "all_healthy"
+    - name: "regex_only"
+      condition: "ml_models_unavailable"
+    - name: "allow_with_log"
+      condition: "all_guards_failing"
+
+circuit_breaker:
+  failure_threshold: 5
+  recovery_timeout_seconds: 30
+  half_open_max_calls: 1

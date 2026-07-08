@@ -1,0 +1,23 @@
+# GuardShield Docker Compose
+#
+# Services:
+#   - guardshield: the main FastAPI application
+#   - prometheus: metrics collection (optional but recommended)
+#   - grafana: dashboards (optional)
+#
+# TODO: Define the guardshield service
+#   - Build from Dockerfile
+#   - Port mapping: 8000:8000
+#   - Environment variables: LOG_LEVEL, JSON_LOGS, DEGRADATION_MEMORY_THRESHOLD
+#   - Health check using /healthz
+#   - Restart policy: unless-stopped
+#   - Resource limits (memory, cpus) — important for ML workloads
+#
+# TODO: (Optional) Add prometheus service
+#   - Image: prom/prometheus
+#   - Volume mount for prometheus.yml
+#   - Port: 9090
+#
+# TODO: (Optional) Add grafana service
+#   - Image: grafana/grafana
+#   - Port: 3000
